@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <p class="eyebrow">Contributor workspace</p>
+        <h1>Project Pulse</h1>
+        <p class="intro">A calm, shared view of what is moving, what needs attention, and where contributors can help next.</p>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="summary-region" aria-labelledby="overview-heading">
+        <div>
+          <p class="eyebrow">Team snapshot</p>
+          <h2 id="overview-heading">Project overview</h2>
+        </div>
+        <dl class="summary-list">
+          <div>
+            <dt>Tracked projects</dt>
+            <dd id="project-count">—</dd>
+          </div>
+          <div>
+            <dt>Need attention</dt>
+            <dd id="attention-count">—</dd>
+          </div>
+          <div>
+            <dt>Last refreshed</dt>
+            <dd id="last-refreshed">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="status-region" role="status" aria-live="polite" aria-atomic="true">
+        <p class="loading-state" id="loading-state">Loading project updates…</p>
+        <p class="empty-state" id="empty-state" hidden>No projects are currently available. Check back when the team has added a project.</p>
+        <p class="error-state" id="error-state" role="alert" hidden>Project updates could not be loaded. Please try again later.</p>
+      </div>
+
+      <section aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Work in view</p>
+            <h2 id="projects-heading">Projects and recent activity</h2>
+          </div>
+          <p class="section-note">Status is paired with a label so priorities remain clear at a glance.</p>
+        </div>
+        <div class="project-grid" id="project-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const grid = document.querySelector("#project-grid");
+        const loadingState = document.querySelector("#loading-state");
+        const emptyState = document.querySelector("#empty-state");
+        const errorState = document.querySelector("#error-state");
+        const projectCount = document.querySelector("#project-count");
+        const attentionCount = document.querySelector("#attention-count");
+        const lastRefreshed = document.querySelector("#last-refreshed");
+
+        const fallback = (value) => typeof value === "string" && value.trim() ? value.trim() : "Not provided";
+        const modifier = (value) => fallback(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+
+        const addText = (parent, tagName, className, value) => {
+          const element = document.createElement(tagName);
+          if (className) element.className = className;
+          element.textContent = fallback(value);
+          parent.appendChild(element);
+          return element;
+        };
+
+        const createCard = (project) => {
+          const article = document.createElement("article");
+          article.className = "project-card";
+
+          const header = document.createElement("div");
+          header.className = "card-header";
+          addText(header, "h3", "project-name", project.name);
+          const status = addText(header, "span", `status-badge status-${modifier(project.status)}`, project.status);
+          status.setAttribute("aria-label", `Status: ${fallback(project.status)}`);
+          article.appendChild(header);
+
+          const summary = document.createElement("p");
+          summary.className = "project-summary";
+          summary.textContent = fallback(project.summary);
+          article.appendChild(summary);
+
+          const metadata = document.createElement("dl");
+          metadata.className = "project-metadata";
+          const fields = [
+            ["Owner", project.owner, "owner"],
+            ["Recent activity", project.recentActivity, "activity"],
+            ["Priority", project.priority, "priority"]
+          ];
+          fields.forEach(([label, value, className]) => {
+            const wrapper = document.createElement("div");
+            wrapper.className = `metadata-item metadata-${className}`;
+            addText(wrapper, "dt", "", label);
+            const detail = addText(wrapper, "dd", className === "priority" ? `priority-badge priority-${modifier(value)}` : "", value);
+            if (className === "priority") detail.setAttribute("aria-label", `Priority: ${fallback(value)}`);
+            metadata.appendChild(wrapper);
+          });
+          article.appendChild(metadata);
+          return article;
+        };
+
+        fetch("project-data.json")
+          .then((response) => {
+            if (!response.ok) throw new Error(`Project data request failed: ${response.status}`);
+            return response.json();
+          })
+          .then((data) => {
+            const projects = Array.isArray(data.projects) ? data.projects : [];
+            loadingState.hidden = true;
+            projectCount.textContent = String(projects.length);
+            attentionCount.textContent = String(projects.filter((project) => modifier(project.status) === "at-risk" || modifier(project.priority) === "high").length);
+            lastRefreshed.textContent = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date());
+            if (projects.length === 0) {
+              emptyState.hidden = false;
+              return;
+            }
+            const fragment = document.createDocumentFragment();
+            projects.forEach((project) => fragment.appendChild(createCard(project)));
+            grid.appendChild(fragment);
+          })
+          .catch(() => {
+            loadingState.hidden = true;
+            errorState.hidden = false;
+            projectCount.textContent = "—";
+            attentionCount.textContent = "—";
+            lastRefreshed.textContent = "Unavailable";
+          });
+      })();
+    </script>
+  </body>
+</html>

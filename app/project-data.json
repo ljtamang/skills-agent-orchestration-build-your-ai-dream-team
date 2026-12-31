@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Open Atlas",
+      "owner": "Maya Chen",
+      "status": "Active",
+      "recentActivity": "Contributor guide refreshed and two onboarding issues closed.",
+      "priority": "High",
+      "summary": "Making local history easier to explore through an open, searchable map."
+    },
+    {
+      "name": "Quiet Hours",
+      "owner": "Jon Bell",
+      "status": "At risk",
+      "recentActivity": "Accessibility review is waiting on keyboard-navigation feedback.",
+      "priority": "High",
+      "summary": "A lightweight focus toolkit that helps teams protect deep-work time."
+    },
+    {
+      "name": "Common Ground",
+      "owner": "Priya Nair",
+      "status": "Active",
+      "recentActivity": "Design tokens merged; the first community-built template is in review.",
+      "priority": "Medium",
+      "summary": "Shared patterns for building welcoming, consistent community spaces."
+    },
+    {
+      "name": "Signal Garden",
+      "owner": "Alex Rivera",
+      "status": "Planned",
+      "recentActivity": "Scoping session scheduled for next Tuesday with three new contributors.",
+      "priority": "Low",
+      "summary": "A gentle way to turn recurring team signals into useful conversations."
+    }
+  ]
+}
